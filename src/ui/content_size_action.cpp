@@ -2,33 +2,33 @@
 
 namespace ll {
 
-bool content_size_action::initWithDuration(float duration, const cocos2d::CCSize& s) {
+bool ContentSizeAction::initWithDuration(float duration, const cocos2d::CCSize& s) {
     if(!cocos2d::CCActionInterval::initWithDuration(duration)) return false;
 
-    this->end_cs_x = s.width;
-    this->end_cs_y = s.height;
+    this->_endContentWidth = s.width;
+    this->_endContentHeight = s.height;
 
     return true;
 }
 
-void content_size_action::startWithTarget(cocos2d::CCNode *pTarget) {
+void ContentSizeAction::startWithTarget(cocos2d::CCNode *pTarget) {
     cocos2d::CCActionInterval::startWithTarget(pTarget);
     
-    this->start_cs_x = pTarget->getContentSize().width;
-    this->start_cs_y = pTarget->getContentSize().height;
+    this->_startContentWidth = pTarget->getContentSize().width;
+    this->_startContentHeight = pTarget->getContentSize().height;
 
-    this->delta_cs_x = this->end_cs_x - this->start_cs_x;
-    this->delta_cs_y = this->end_cs_y - this->start_cs_y;
+    this->_deltaContentWidth = this->_endContentWidth - this->_startContentWidth;
+    this->_deltaContentHeight = this->_endContentHeight - this->_startContentHeight;
 }
 
-void content_size_action::update(float time) {
+void ContentSizeAction::update(float time) {
     if(!m_pTarget) return;
 
-    m_pTarget->setContentSize({ this->start_cs_x + (this->delta_cs_x * time), this->start_cs_y + (this->delta_cs_y * time) });
+    m_pTarget->setContentSize({ this->_startContentWidth + (this->_deltaContentWidth * time), this->_startContentHeight + (this->_deltaContentHeight * time) });
 }
 
-content_size_action* content_size_action::create(float duration, const cocos2d::CCSize& s) {
-    content_size_action* csa = new content_size_action;
+ContentSizeAction* ContentSizeAction::create(float duration, const cocos2d::CCSize& s) {
+    ContentSizeAction* csa = new ContentSizeAction;
     if(csa && csa->initWithDuration(duration, s)) csa->autorelease();
     else return NULL;
 

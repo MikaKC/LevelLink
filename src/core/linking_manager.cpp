@@ -6,78 +6,105 @@
 
 namespace ll {
 
-linking_manager::linking_manager() : m_data({}) {}
+LinkingManager::LinkingManager() {}
 
-void linking_manager::create_link(level_link_data data) {
-    if(this->m_data.empty()) {
-        this->load_links();
+void LinkingManager::CreateLink(const LevelLinkData& data) {
+    if(this->_data.empty()) {
+        this->LoadLinks();
     }
 
-    this->m_data.push_back(data);
-    this->save_links();
+    this->_data.push_back(data);
+
+    this->SaveLinks();
 }
 
-void linking_manager::break_link(int level_id) {
-    if(this->m_data.empty()) {
-        this->load_links();
+void LinkingManager::UpdateLink(const LevelLinkData& data) {
+    if(this->_data.empty()) {
+        this->LoadLinks();
     }
 
-    std::erase_if(this->m_data, [&](const level_link_data& a) -> bool{
-        return (a.level_id == level_id) || (a.link_id == level_id);
-    });
-    this->save_links();
+    for(auto& link : this->_data) {
+        if(link.LinkID == data.LinkID) {
+            link = data;
+            break;
+        }
+    }
+
+    this->SaveLinks();
 }
 
-std::optional<level_link_data> linking_manager::get_link(int level_id) {
-    if(this->m_data.empty()) {
-        this->load_links();
+void LinkingManager::BreakLink(int levelID) {
+    if(this->_data.empty()) {
+        this->LoadLinks();
     }
 
-    const auto& it = std::find_if(this->m_data.begin(), this->m_data.end(), [&](const level_link_data& a) -> bool {
-        return a.level_id == level_id || a.link_id == level_id;
+    std::erase_if(this->_data, [&](const LevelLinkData& data) -> bool {
+        return data.Levels[0].ID == levelID || data.Levels[1].ID == levelID;
     });
+
+    this->SaveLinks();
+}
+
+std::optional<ll::LevelLinkData> LinkingManager::GetLinkForID(int levelID) {
+    if(this->_data.empty()) {
+        this->LoadLinks();
+    }
+
+    for(const auto& data : this->_data){ 
+        for(const auto& link : data.Levels) {
+            if(link.ID == levelID) return std::optional<LevelLinkData>(data);
+        }
+    }
+
+    return std::nullopt;
+}
+
+const std::vector<ll::LevelLinkData>& LinkingManager::GetAllLinks() {
+    if(this->_data.empty()) {
+        this->LoadLinks();
+    }
     
-    if(it == this->m_data.end()) {
-        return std::optional<level_link_data>();
-    }
-
-    const level_link_data& data = *it;
-    return std::optional<level_link_data>(data);
+    return this->_data;
 }
 
-const std::vector<level_link_data>& linking_manager::get_all_links() {
-    return this->m_data;
+void LinkingManager::SetCurrentData(const ll::LevelLinkData& data) {
+    this->_currentData = data;
 }
 
-void linking_manager::set_current_data(const level_link_data& data) {
-    this->m_current_data = data;
+void LinkingManager::ClearCurrentData() {
+    this->_currentData = LevelLinkData{};
 }
 
-void linking_manager::clear_current_data() {
-    this->m_current_data = level_link_data {
-        .level_id = -1,
-        .level_type = level_link_type::undefined,
-        .link_id = -1,
-        .link_type = level_link_type::undefined
-    };
+LevelLinkData& LinkingManager::GetCurrentData() {
+    return this->_currentData;
 }
 
-level_link_data& linking_manager::get_current_data() {
-    return this->m_current_data;
+void LinkingManager::LoadLinks() {
+    std::string linkedLevelsStr = MOD->getSavedValue<std::string>("level_links", std::string{ ll::Parser::FileStart });
+
+    this->_data = ll::Parser::LoadLinks(linkedLevelsStr);
 }
 
-void linking_manager::load_links() {
-    std::string linked_lvls_str = MOD->getSavedValue<std::string>("level_links", LL_FILE_START);
-    this->m_data = ll::parser::load_links(linked_lvls_str);
-}
-
-void linking_manager::save_links() {
-    std::string save = ll::parser::save_links(this->m_data);
+void LinkingManager::SaveLinks() {
+    std::string save = ll::Parser::SaveLinks(this->_data);
     MOD->setSavedValue("level_links", save);
 }
 
-linking_manager& linking_manager::get() {
-    static linking_manager instance;
+size_t LinkingManager::GetHighestLinkID() {
+    if(this->_data.empty()) {
+        this->LoadLinks();
+    }
+
+    size_t lois = 0;
+    for(const auto& link : this->_data) {
+        lois = std::max(lois, (size_t)link.LinkID);
+    }
+
+    return lois;
+}
+
+LinkingManager& LinkingManager::Get() {
+    static LinkingManager instance;
     return instance;
 }
 

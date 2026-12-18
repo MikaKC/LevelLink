@@ -1,5 +1,4 @@
-#ifndef LEVEL_LINK_MODAL_H
-#define LEVEL_LINK_MODAL_H
+#pragma once
 
 #include <Geode/Geode.hpp>
 using namespace geode::prelude;
@@ -13,66 +12,65 @@ using namespace geode::prelude;
 #include "../hooks/level_info_layer_hook.h"
 #include "../hooks/edit_level_layer_hook.h"
 
+#include "brown_modal_base.h" 
+
+#include "custom_level_cell.h"
+
 namespace ll {
 
-class custom_level_cell;
-class level_link_modal : public FLAlertLayer, public FLAlertLayerProtocol, public LevelManagerDelegate {
+class LevelLinkModal : public ll::BrownModalBase, public FLAlertLayerProtocol, public LevelManagerDelegate, public CustomLevelCellDelegate {
 public:
-    bool init(GJGameLevel* current_level, link_ui* layer_ui);
-    void set_selected_level(GJGameLevel* level);
-
-    static level_link_modal* create(GJGameLevel* current_level, link_ui* layer_ui);
+    LevelLinkModal(GJGameLevel* current_level, LinkUIImpl* layer_ui);
+    ~LevelLinkModal();
     
-    void update_search(float dt);
+    void SetSelectedLevel(GJGameLevel* level);
+    void UpdateSearch(float dt);
+
+    void SetupModal() override;
+    
+    static LevelLinkModal* create(GJGameLevel* current_level, LinkUIImpl* layer_ui);
 
 private:
-    void setup_modal_ui();
-    void setup_level_scroll();
+    void SetupModalUI();
+    void SetupLevelScroll();
 
-    void on_link_btn_pressed(CCObject* obj);
+    void OnLinkBtnPressed(CCObject* obj);
     
-    void on_editor_select();
-    void on_online_select();
+    void OnEditorSelect();
+    void OnOnlineSelect();
     
     void loadLevelsFinished(cocos2d::CCArray* levels, char const* key) override;
     void loadLevelsFailed(char const* error) override;
     
-    void update_display();
-    void update_online_scroll();
-    void update_editor_scroll();
-    void update_selected_level();
+    void UpdateDisplay();
+    void UpdateOnlineScroll();
+    void UpdateEditorScroll();
+    void UpdateSelectedLevel();
 
-    void populate_scroll(const std::vector<GJGameLevel*>& levels);
-    void clear_scroll_layer();
-    void move_scroll_to_top();
+    void PopulateScroll(const std::vector<GJGameLevel*>& levels);
+    void ClearScrollLayer();
+    void MoveScrollToTop();
 
     void FLAlert_Clicked(FLAlertLayer* layer, bool btn_2) override;
-    
-    void keyBackClicked();
-    void keyDown(enumKeyCodes key, double p1);
 
-    void onClose(CCObject*);
+    // CustomLevelCellDelegate (should make that more clear)
+    void OnSelectPressed(GJGameLevel* level) override;
 
 private:
-    NineSlice* m_background;
-    CCMenuItemSpriteExtra* m_close_btn;
-    CCLabelBMFont* m_title;
+    CCLabelBMFont* _typeLabel{};
+    ScrollLayer* _scrollLayer{}; 
+    TextInput* _searchInput{};
+    LoadingCircleSprite* _loadingCircle{};
+    CCLabelBMFont* _selectedCellLabel{};
+    CustomLevelCell* _selectedCell{};
 
-    CCLabelBMFont* m_type_str;
-    ScrollLayer* m_scroll_layer; 
-    TextInput* m_id_search_input;
-    LoadingCircleSprite* m_loading_circle;
-    CCLabelBMFont* m_selected_cell_header;
-    custom_level_cell* m_selected_cell;
+    bool _scheduledUpdateDisplay{ false };
+    LevelType _type{ LevelType::Undefined };
 
-    bool m_scheduled_update_display;
-    level_link_type m_type;
-    link_ui* m_parent_ui;
+    LinkUIImpl* _parentUI{};
 
-    GJGameLevel* m_current_level;
-    GJGameLevel* m_selected_level;
+    GJGameLevel* _currentLevel{};
+    GJGameLevel* _selectedLevel{};
 };
 
 }
-
-#endif

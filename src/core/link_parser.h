@@ -1,5 +1,4 @@
-#ifndef LINK_PARSER_H
-#define LINK_PARSER_H
+#pragma once
 
 /* Level link format:
  * Sample string: "lsta_12345,0,23456,1;"
@@ -10,18 +9,19 @@
 
 #include "types.h"
 
-namespace ll::parser {
+#include <vector>
+#include <string_view>
 
-#define LL_ARGUMENT_SEPARATOR ','
-#define LL_DEFINITION_SEPARATOR ';'
-#define LL_FILE_START "lsta_"
+namespace ll::Parser {
 
-std::vector<level_link_data> load_links(const std::string& link_data);
-level_link_data load_link(const std::string& link);
+static constexpr const char ArgumentSeparator{ ',' };
+static constexpr const char DefinitionSeparator{ ';' };
+static constexpr std::string_view FileStart{ "lsta_" };
 
-std::string save_link(level_link_data link);
-std::string save_links(const std::vector<level_link_data>& link_data);
+std::vector<LevelLinkData> LoadLinks(const std::string& link_data);
+LevelLinkData LoadLink(const std::string& link);
+
+std::string SaveLinks(const std::vector<LevelLinkData>& link_data);
+std::string SaveLink(const LevelLinkData& link);
 
 }
-
-#endif

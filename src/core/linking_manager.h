@@ -8,31 +8,33 @@ using namespace geode::prelude;
 
 namespace ll {
 
-class linking_manager {
+class LinkingManager {
 public:
-    linking_manager();
-    ~linking_manager() = default;
+    LinkingManager();
+    ~LinkingManager() = default;
 
-    void create_link(level_link_data data);
-    void break_link(int level_id);
+    void CreateLink(const LevelLinkData& data);
+    void UpdateLink(const LevelLinkData& data);
+    void BreakLink(int level_id);
 
-    std::optional<level_link_data> get_link(int level_id);
+    std::optional<ll::LevelLinkData> GetLinkForID(int level_id);
+    const std::vector<ll::LevelLinkData>& GetAllLinks();
 
-    const std::vector<level_link_data>& get_all_links();
+    void SetCurrentData(const ll::LevelLinkData& data);
+    void ClearCurrentData();
+    ll::LevelLinkData& GetCurrentData(); // Get currently loaded level link
 
-    void set_current_data(const level_link_data& data);
-    void clear_current_data();
-    level_link_data& get_current_data();
+    size_t GetHighestLinkID();
 
-    static linking_manager& get();
-
-private:
-    void load_links();
-    void save_links();
+    static LinkingManager& Get(); // Get linking manager singleton
 
 private:
-    ll::level_link_data m_current_data;
-    std::vector<level_link_data> m_data;
+    void LoadLinks(); // Fetch level links from disk (usually populate this->m_data)
+    void SaveLinks(); // Save level links to disk
+
+private:
+    ll::LevelLinkData _currentData{}; // Currently loaded level link
+    std::vector<ll::LevelLinkData> _data{}; // All level links
 };
 
 }

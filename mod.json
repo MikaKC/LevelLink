@@ -1,28 +1,32 @@
 {
-	"geode": "5.3.0",
+	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
-	"id": "mikakc.levellink",
+	"id": "mikakarmiris.levellink",
 	"name": "Level Link",
-	"version": "v1.0.1",
-	"developer": "MikaKC",
-	"description": "Link levels with the click of a button!",
+	"version": "v2.0.0",
+	"developer": "Mika Karmiris",
+	"description": "Link levels under a single menu!",
 	"links": {
 		"source": "https://github.com/MikaKC/LevelLink"
 	},
-	"tags": [ "gameplay", "enhancement", "utility", "customization" ],
+	"tags": [
+		"gameplay", 
+		"enhancement", 
+		"utility"
+	],
 	"dependencies": {
-		"geode.node-ids": ">=v1.20.0",
-		"cvolton.level-id-api": ">=v2.0.0"
+		"geode.node-ids": ">=v1.25.1",
+		"cvolton.level-id-api": ">=v2.1.0"
 	},
 	"settings": {
-		"use-text-buttons": {
+		"text-buttons": {
 			"name": "Use text buttons",
-			"description": "Replaces all of the link icon sprites to link text sprites.",
+			"description": "Replaces button glyphs with text labels",
 			"type": "bool",
 			"default": false
 		}

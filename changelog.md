@@ -1,4 +1,9 @@
 # Changelog
+
+## v2.0.0 (2026-12-25)
+- Fix mod for update 2.2091
+- Overhauled user experience
+
 ## v1.0.1 (2026-04-03)
 - Fix bugs and quality of life improvements
 - Add level IDs to level cells

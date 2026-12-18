@@ -8,7 +8,7 @@ Link two levels and open them with the click of a button
 
 ## Credits
 - Geode SDK
-- Jukebox
+- Jukebox (Used as reference)
 
 ## Contribute
 If there are any incompatibilites (with UI or on load), or any crashes, please create an issue and I'll try to fix it as soon as possible!

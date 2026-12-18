@@ -13,4 +13,6 @@ Link two levels and access them with the click of a button
 This mod aims to be an intuitive and easy way to switch from practice copies to server copies.
 
 ## Contribute
+No AI/Vibecoded contributions are welcome.
+
 If there are any incompatibilites (with UI or on load), or any crashes, please create an issue and I'll try to fix it as soon as possible!

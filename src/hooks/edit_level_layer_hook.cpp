@@ -1,42 +1,53 @@
 #include "edit_level_layer_hook.h"
-#include "../ui/level_link_modal.h"
 
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include "../ui/level_link_modal.h"
+#include "../ui/access_links_modal.h"
+
+#include "../core/linking_manager.h"
+
+#include "../third_party/editor_ids.h"
 
 namespace ll {
 
-bool edit_level_layer_hook::init(GJGameLevel* level) {
+bool EditLevelLayerHook::init(GJGameLevel* level) {
     if(!EditLevelLayer::init(level)) return false;
 
     CCSize visible_size = CCDirector::get()->getVisibleSize();
-    link_ui& ui = this->m_fields->m_ui;
+    std::unique_ptr<LinkUIImpl>& ui = this->m_fields->_ui;
+    ui = std::make_unique<LinkUIImpl>();
+    if(!ui->Initialize(this, level)) return true;
 
-    bool ret = ll::init(this, this->m_level, this->m_fields->m_ui);
-
-    ui.buttons_menu->removeFromParent();
+    // Wtf
+    ui->Menu->removeFromParent();
 
     CCMenu* level_edit_menu = typeinfo_cast<CCMenu*>(this->getChildByID("level-edit-menu"));
-    level_edit_menu->addChild(ui.buttons_menu);
+    level_edit_menu->addChild(ui->Menu);
     level_edit_menu->updateLayout();
 
-    /* Because ll::init doesn't set selector funcs, we do it ourselves */
-    ui.create_link_btn->setTarget(this, menu_selector(edit_level_layer_hook::on_modal_btn_pressed));
-    ui.open_link_btn->setTarget(this, menu_selector(edit_level_layer_hook::on_open_btn_pressed));
-    ui.break_link_btn->setTarget(this, menu_selector(edit_level_layer_hook::on_unlink_btn_pressed));
+    // Idk
+    ui->CreateLinkBtn->setTarget(this, menu_selector(EditLevelLayerHook::OnModalBtnPressed));
+    ui->OpenLinkBtn->setTarget(this, menu_selector(EditLevelLayerHook::OnOpenBtnPressed));
+    ui->BreakLinkBtn->setTarget(this, menu_selector(EditLevelLayerHook::OnUnlinkBtnPressed));
     
-    return ret;
+    return true;
 }
 
-void edit_level_layer_hook::on_open_btn_pressed(CCObject* obj) {
-    ll::on_open_btn_pressed(this->m_level);
+void EditLevelLayerHook::OnOpenBtnPressed(CCObject* obj) {
+    LevelLinkData curr = LinkingManager::Get().GetCurrentData();
+    MultiLinkModal::create(this->m_level, curr)->show();
+    // if(curr.links.size() <= 2) {
+    //     ll::on_open_btn_pressed(this->m_level);
+    // } else {
+    //     MultiLinkModal::create(this->m_level, curr)->show();
+    // }
 }
 
-void edit_level_layer_hook::on_modal_btn_pressed(CCObject* obj) {
-    level_link_modal::create(this->m_level, &this->m_fields->m_ui)->show();
+void EditLevelLayerHook::OnModalBtnPressed(CCObject* obj) {
+    LevelLinkModal::create(this->m_level, this->m_fields->_ui.get())->show();
 }
 
-void edit_level_layer_hook::on_unlink_btn_pressed(CCObject* obj) {
-    ll::on_break_btn_pressed(this->m_fields->m_ui);
+void EditLevelLayerHook::OnUnlinkBtnPressed(CCObject* obj) {
+    this->m_fields->_ui->BreakBtnCallback();
 }
 
 }

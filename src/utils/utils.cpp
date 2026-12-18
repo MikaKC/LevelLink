@@ -1,10 +1,11 @@
 #include "utils.h"
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
 
-namespace ll::utils {
+#include "../third_party/editor_ids.h"
+
+namespace ll::Utils {
 
 /* Simple level query */
-std::vector<GJGameLevel*> search_levels(const std::vector<GJGameLevel*>& levels, const std::string& match) {
+std::vector<GJGameLevel*> SearchLevels(const std::vector<GJGameLevel*>& levels, const std::string& match) {
     std::string lower_match = match;
     
     std::transform(
@@ -59,7 +60,7 @@ std::vector<GJGameLevel*> search_levels(const std::vector<GJGameLevel*>& levels,
     return results;
 }
 
-std::vector<std::string> split_string_by_delimiter(const std::string& s, char delim) {
+std::vector<std::string> SplitStringByDelim(const std::string& s, char delim) {
     std::vector<std::string> ret{};
     size_t start = 0;
     size_t end = 0;
@@ -74,7 +75,7 @@ std::vector<std::string> split_string_by_delimiter(const std::string& s, char de
     return ret;
 }
 
-int get_real_level_id(GJGameLevel* level) {
+int GetLevelID(GJGameLevel* level) {
     if(!level) return -1;
     GJLevelType level_type = level->m_levelType;
 

@@ -6,26 +6,30 @@ using namespace geode::prelude;
 
 namespace ll {
 
-class level_link_modal;
-class custom_level_cell : public cocos2d::CCLayerColor {
+class CustomLevelCellDelegate {
 public:
-    bool init(GJGameLevel* level, level_link_modal* layer, bool no_select_btn);
-    void update_display(GJGameLevel* level);
-    void on_select_btn_pressed(cocos2d::CCObject* sender);
+    virtual void OnSelectPressed(GJGameLevel*) = 0;
+};
 
-    static custom_level_cell* create(GJGameLevel* level, level_link_modal* layer, bool no_select_btn = false);
+class CustomLevelCell : public cocos2d::CCLayerColor {
+public:
+    bool init(GJGameLevel* level, CustomLevelCellDelegate* layer, bool no_select_btn);
+    void UpdateDisplay(GJGameLevel* level);
+    void OnSelectBtnPressed(cocos2d::CCObject* sender);
+
+    static CustomLevelCell* create(GJGameLevel* level, CustomLevelCellDelegate* layer, bool no_select_btn = false);
 private:
-    GJGameLevel* m_level;
-    level_link_modal* m_layer;
-    CCSize m_layer_size;
+    GJGameLevel* _level{};
+    CustomLevelCellDelegate* _delegate{};
+    CCSize _layerSize{ 200, 35 };
     
     /* UI Elements */
-    GJDifficultySprite* m_difficulty;
-    CCLabelBMFont* m_name_text;
-    CCLabelBMFont* m_id_text;
-    ButtonSprite* m_select_btn_sprite;
+    GJDifficultySprite* _difficultySprite{};
+    CCLabelBMFont* _nameLabel{};
+    CCLabelBMFont* _idLabel{};
+    ButtonSprite* _selectSprite{};
 
-    bool m_no_select_btn;
+    bool _disableSelect{ false };
 };
 
 }

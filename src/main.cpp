@@ -2,10 +2,6 @@
 using namespace geode::prelude;
 
 
-/*
- *   If you're a developer and wish to get a list of this mod's 
- *   node IDs, check core/node_ids.h for the complete list.
- */
-
+// If you wish to get a list of node ids, refer to core/node_ids.h
 #include "hooks/level_info_layer_hook.h"
 #include "hooks/edit_level_layer_hook.h"

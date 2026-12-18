@@ -1,5 +1,4 @@
-#ifndef LEVEL_INFO_LAYER_HOOK_H
-#define LEVEL_INFO_LAYER_HOOK_H
+#pragma once
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelInfoLayer.hpp>
@@ -10,18 +9,16 @@ using namespace geode::prelude;
 
 namespace ll {
 
-class $modify(level_info_layer_hook, LevelInfoLayer) {
+class $modify(LevelInfoLayerHook, LevelInfoLayer) {
     struct Fields {
-        ll::link_ui m_ui;
+        std::unique_ptr<ll::LinkUIImpl> _ui{};
     };
     
     bool init(GJGameLevel* level, bool challenge);
 
-    void on_modal_btn_pressed(CCObject* obj);
-    void on_open_btn_pressed(CCObject* obj);
-    void on_unlink_btn_pressed(CCObject* obj);
+    void OnModalBtnPressed(CCObject* obj);
+    void OnOpenBtnPressed(CCObject* obj);
+    void OnUnlinkBtnPressed(CCObject* obj);
 };
 
 }
-
-#endif

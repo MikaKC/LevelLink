@@ -4,33 +4,47 @@
 #include <Geode/Geode.hpp>
 using namespace geode::prelude;
 
-#include "../core/types.h"
+#include "types.h"
 
-/* This defines UI and callbacks for hooked layers (hooks/)
-   If there's a better way to do this I'll probably rewrite 
-*/
+// This is kind of dumb, but since hooked layers can't inherit (I never check if they could :sob:)
+// we have to sort of make this impl class that handles everything graphical
 namespace ll {
 
-typedef struct link_ui {
-    CCMenuItemSpriteExtra* create_link_btn;
-    CCMenuItemSpriteExtra* open_link_btn;
-    CCMenuItemSpriteExtra* break_link_btn;
+class LinkUIImpl final {
+public:
+    // Might have to change the case of these
+    // variables as they read as functions
+    CCMenuItemSpriteExtra* CreateLinkBtn{};
+    CCMenuItemSpriteExtra* OpenLinkBtn{};
+    CCMenuItemSpriteExtra* BreakLinkBtn{};
 
-    CCMenu* buttons_menu;
-} link_ui;
+    CCMenu* Menu{};
 
-bool init(CCLayer* self, GJGameLevel* level, ll::link_ui& ui);
-level_link_data load_data(int self_id, bool& found_data);
+public:
+    bool Initialize(CCLayer* parent, GJGameLevel* level);
 
-void create_ui(CCLayer* self, link_ui& btns);
-void layout_ui(link_ui& btns);
+    void CreateUI();
 
-void update_ui_draw(const link_ui& btns, bool found_data);
+    void UpdateLayout();
+    void UpdateVisibility(bool visible);
 
-void on_open_btn_pressed(GJGameLevel* self);
-void on_break_btn_pressed(const link_ui& btns);
+    void BreakBtnCallback();
 
-CircleButtonSprite* create_circle_btn(const char* text);
+    // I don't even know what the point of ts function is
+    CircleButtonSprite* CreateCircleButton(const std::string_view t);
+
+private:
+    LevelLinkData LoadData(int ID);
+
+private:
+    CCLayer* _parent{};
+    geode::Ref<GJGameLevel> _level{};
+
+    // Stored since ID is not always GJGameLevel::m_LevelID 
+    int _ID{};
+
+    bool _dataExists{ false };
+};
 
 }
 

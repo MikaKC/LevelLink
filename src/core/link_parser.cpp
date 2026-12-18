@@ -5,123 +5,104 @@
 
 #include <sstream>
 
-namespace ll::parser {
+namespace ll::Parser {
 
-std::vector<level_link_data> load_links(const std::string& link_data) {
-    std::vector<level_link_data> ret{};
+std::vector<LevelLinkData> LoadLinks(const std::string& link_data) {
+    std::vector<LevelLinkData> ret{};
     std::string link = link_data;
 
-    size_t file_start_len = strlen(LL_FILE_START);
-    /* Valid link data should always start by file start token, otherwise we exit early */
-    bool is_valid_ldata = false;
-    if(link.compare(0, file_start_len, LL_FILE_START) == 0) is_valid_ldata = true;
+    const size_t fileStartLen = Parser::FileStart.length();
+    bool isValidData = false;
+    if(link.compare(0, fileStartLen, Parser::FileStart.data()) == 0) isValidData = true;
     
-    if(!is_valid_ldata) {
+    if(!isValidData) {
         geode::log::error("Link data is invalid!");
+        geode::Mod::get()->setSavedValue<std::string>("level_links", std::string{ ll::Parser::FileStart });
         return ret;
     }
 
-    link = link.erase(0, file_start_len);
+    link = link.erase(0, fileStartLen);
 
-    if(link.length() <= 1) {
-        geode::log::debug("Link is too short, returning null!");
+    std::vector<std::string> links = ll::Utils::SplitStringByDelim(link, Parser::DefinitionSeparator);
+
+    if(links.empty()) {
         return ret;
     }
 
-    std::vector<std::string> links = ll::utils::split_string_by_delimiter(link, LL_DEFINITION_SEPARATOR);
-    
-    level_link_data current_link;
     for(std::string& l : links) {
-        current_link = ll::parser::load_link(l);
+        LevelLinkData current_link = ll::Parser::LoadLink(l);
         ret.push_back(current_link);
     }
 
     return ret;
 }
 
-level_link_data load_link(const std::string& link) {
-    std::vector<std::string> components = ll::utils::split_string_by_delimiter(link, LL_ARGUMENT_SEPARATOR);
+LevelLinkData LoadLink(const std::string& link) {
+    std::vector<std::string> components = ll::Utils::SplitStringByDelim(link, Parser::ArgumentSeparator);
     
-    level_link_data invalid = {
-        .level_id = -1,
-        .level_type = level_link_type::undefined,
-        .link_id = -1,
-        .link_type = level_link_type::undefined,
-    };
+    LevelLinkData ret{};
+    geode::Result<int> linkID = geode::utils::numFromString<int>(components[0]);
+    if(!linkID.isOk()) {
+        geode::log::error("Failed to parse linkID");
+        return {};
+    }
+
+    ret.LinkID = linkID.unwrap();
+
+    for(size_t i = 0; i < 2; ++i) {
+        geode::Result<int> levelID = geode::utils::numFromString<int>(components[1 + i * 2]);
+        if(!levelID.isOk()) {
+            geode::log::error("Failed to parse linkID");
+            return {};
+        }
     
-    if(components.size() < 4) {
-        geode::log::error("Link object is incomplete!");
-        return invalid;
-    }
-
-    auto level_id_r = geode::utils::numFromString<int>(components[0]);
-    if(!level_id_r.isOk()) {
-        geode::log::error("Failed to parse level id argument!");
-        return invalid;
-    }
-
-    int level_id = level_id_r.unwrap();
-
-    auto level_type_r = geode::utils::numFromString<int>(components[1]);
-    if(!level_type_r.isOk()) {
-        geode::log::error("Failed to parse level type argument!");
-        return invalid;
-    }
+        ret.Levels[i].ID = levelID.unwrap();
     
-    level_link_type level_type = (level_link_type)(level_type_r.unwrap());
-
-    auto link_id_r = geode::utils::numFromString<int>(components[2]);
-    if(!link_id_r.isOk()) {
-        geode::log::error("Failed to parse link id argument!");
-        return invalid;
-    }
+        geode::Result<int> levelType = geode::utils::numFromString<int>(components[2 + i * 2]);
+        if(!levelType.isOk()) {
+            geode::log::error("Failed to parse linkID");
+            return {};
+        }
     
-    int link_id = link_id_r.unwrap();
-
-    auto link_type_r = geode::utils::numFromString<int>(components[3]);
-    if(!link_type_r.isOk()) {
-        geode::log::error("Failed to parse link type argument!");
-        return invalid;
+        ret.Levels[i].type = (LevelType)levelType.unwrap();
     }
 
-    level_link_type link_type = (level_link_type)(link_type_r.unwrap());
-
-    return {
-        .level_id = level_id,
-        .level_type = level_type,
-        .link_id = link_id,
-        .link_type = link_type
-    };
+    return ret;
 }
 
-std::string save_link(level_link_data link) {
-    std::string level_id = geode::utils::numToString<int>(link.level_id);
-    std::string level_type = geode::utils::numToString<int>((int)link.level_type);
+std::string SaveLink(const LevelLinkData& link) {
+    std::stringstream out{};
     
-    std::string link_id = geode::utils::numToString<int>(link.link_id);
-    std::string link_type = geode::utils::numToString<int>((int)link.link_type);
-
-    auto push_argument = [](std::stringstream& o, const std::string& v, bool end_def = false) -> void {
-        const char delimitor = (!end_def) ? LL_ARGUMENT_SEPARATOR : LL_DEFINITION_SEPARATOR;
+    auto PushArgument = [](std::stringstream& o, const std::string& v, bool end_def = false) -> void {
+        const char delimitor = (!end_def) ? Parser::ArgumentSeparator : Parser::DefinitionSeparator;
         o << v;
         o << delimitor;
     };
 
-    std::stringstream out{};
-    push_argument(out, level_id);
-    push_argument(out, level_type);
-    push_argument(out, link_id);
-    push_argument(out, link_type, true);
+    std::string linkID = geode::utils::numToString<int>(link.LinkID);
+    PushArgument(out, linkID);
+
+    for(size_t i = 0; i < link.Levels.size(); ++i) {
+        const auto& level = link.Levels[i];
+
+        bool place_definition_separator = i == (link.Levels.size() - 1); 
+
+        std::string level_id = geode::utils::numToString<int>(level.ID);
+        std::string level_type = geode::utils::numToString<int>((int)level.type);
+
+        PushArgument(out, level_id);
+        PushArgument(out, level_type, place_definition_separator);
+    }
     
     return out.str();
 }
 
-std::string save_links(const std::vector<level_link_data>& link_data) {
+std::string SaveLinks(const std::vector<LevelLinkData>& link_data) {
     std::stringstream out{};
-    out << LL_FILE_START;
+    out << Parser::FileStart;
 
-    for(const level_link_data& data : link_data) {
-        std::string def = ll::parser::save_link(data);
+    for(const LevelLinkData& data : link_data) {
+        std::string def = ll::Parser::SaveLink(data);
         out << def;
     }
 

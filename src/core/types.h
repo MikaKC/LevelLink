@@ -1,27 +1,32 @@
-#ifndef TYPES_H
-#define TYPES_H
+#pragma once
 
 #include <string>
+#include <string_view>
+
+#include <array>
 
 namespace ll {
 
-enum class level_link_type {
-    undefined = -1,
-    editor = 0,
-    online = 1,
+// We could realistcally use RobTop's enum (GJLevelType)
+enum class LevelType {
+    Undefined = -1,
+    Editor = 0,
+    Online = 1,
 };
 
-level_link_type str_to_level_link_type(const std::string& str);
-std::string level_link_type_to_str(level_link_type type);
+LevelType LevelTypeFromString(std::string_view str);
+std::string StringFromLevelType(LevelType type);
 
-typedef struct level_link_data {
-    int level_id;
-    level_link_type level_type;
+// I lowkey thought I was tuff when I wrote typedef struct
+// as if I was a real C dev but I was lowkey larping
+struct LevelData {
+    int ID{ -1 };
+    LevelType type{ LevelType::Undefined }; // Target level's type (editor or not)
+};
 
-    int link_id;
-    level_link_type link_type;
-} level_link_data;
+struct LevelLinkData {
+    int LinkID{ -1 }; // Unique id for level link
+    std::array<LevelData, 2> Levels{}; // Linked levels
+};
 
 }
-
-#endif

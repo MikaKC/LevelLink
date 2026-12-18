@@ -6,38 +6,34 @@ using namespace geode::prelude;
 
 namespace ll {
 
-using combo_callback = std::function<void(uint16_t)>;
+using ComboCallback = std::function<void(uint16_t)>;
 
-typedef struct combo_label {
+struct ComboLabel {
     std::string title;
     CCMenuItemSpriteExtra* label;
-} combo_label;
+};
 
-/* Combo box node
-    * Add options with add_option, taking a label string and an ID
-    * Set a callback with set_combo_callback, the callback will return the ID of the selected option
-*/
-class combo_box : public cocos2d::CCLayer {
+// Combo box with click to drop down
+// Add to any node
+class ComboBox : public cocos2d::CCLayer {
+public:
+    bool init();
+    void SetComboCallback(ComboCallback cb);
+    void AddOption(std::string_view, uint8_t);
+
+    void SetState(uint8_t selected_id);
+
+    void onExit() override;
+
+    static ComboBox* create();
+
 private:
-    geode::NineSlice* combo_bg;
+    void OnChildClick(cocos2d::CCObject*);
+    void OnBodyClick();
 
-    cocos2d::CCLabelBMFont* combo_title;
-    cocos2d::CCMenu* combo_menu;
-    cocos2d::CCSprite* combo_arrow;
-    
-    bool is_open;
+    void SetComboTitle(const char*);
 
-    bool detected_body_touch;
-
-    combo_callback label_callback;
-    std::unordered_map<uint8_t, combo_label> combo_labels;
-private:
-    void on_child_click(cocos2d::CCObject*);
-    void on_body_click();
-
-    void set_combo_title(const char*);
-
-    void create_option(const char*, uint8_t);
+    void CreateOption(const char*, uint8_t);
 
     bool ccTouchBegan(cocos2d::CCTouch*, cocos2d::CCEvent*) override;
     void ccTouchMoved(cocos2d::CCTouch*, cocos2d::CCEvent*) override;
@@ -45,18 +41,20 @@ private:
     
     void registerWithTouchDispatcher() override;
 
-    float get_combined_label_heights();
+    float GetCombinedLabelHeights();
 
-public:
-    bool init();
-    void set_combo_callback(combo_callback cb);
-    void add_option(std::string_view, uint8_t);
+private:
+    geode::NineSlice* _comboBG{};
 
-    void set_state(uint8_t selected_id);
+    cocos2d::CCLabelBMFont* _comboTitle{};
+    cocos2d::CCMenu* _comboMenu{};
+    cocos2d::CCSprite* _comboArrow{};
+    
+    bool _isOpen{ false };
+    bool _touched{ false };
 
-    void onExit() override;
-
-    static combo_box* create();
+    ComboCallback _callback{};
+    std::unordered_map<uint8_t, ComboLabel> _labels{};
 };
 
 }

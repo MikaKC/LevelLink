@@ -2,17 +2,18 @@
 
 namespace ll {
 
-level_link_type str_to_level_link_type(const std::string& str) {
-    if(str.compare("editor") == 0) return level_link_type::editor;
-    else if(str.compare("online") == 0) return level_link_type::online;
+LevelType LevelTypeFromString(std::string_view str) {
+    if(str.compare("editor") == 0) return LevelType::Editor;
+    else if(str.compare("online") == 0) return LevelType::Online;
     
-    return level_link_type::undefined;
+    return LevelType::Undefined;
 }
 
-std::string level_link_type_to_str(level_link_type type) {
+// Lower since capitals are annoying
+std::string level_type_to_str(LevelType type) {
     switch(type) {
-        case level_link_type::editor: return "editor";
-        case level_link_type::online: return "online";
+        case LevelType::Editor: return "editor";
+        case LevelType::Online: return "online";
     }
 
     return "undefined";

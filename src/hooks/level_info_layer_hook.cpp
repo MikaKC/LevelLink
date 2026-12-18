@@ -4,49 +4,59 @@
 #include "../core/level_downloader.h"
 
 #include "../ui/level_link_modal.h"
+#include "../ui/access_links_modal.h"
 
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+#include "../third_party/editor_ids.h"
 
 #define MOD Mod::get()
 
 namespace ll {
 
-bool level_info_layer_hook::init(GJGameLevel* level, bool challenge) {
+bool LevelInfoLayerHook::init(GJGameLevel* level, bool challenge) {
     if(!LevelInfoLayer::init(level, challenge)) return false;
 
     CCSize visible_size = CCDirector::get()->getVisibleSize();
-    link_ui& ui = this->m_fields->m_ui;
 
-    bool ret = ll::init(this, this->m_level, ui);
+    std::unique_ptr<LinkUIImpl>& ui = this->m_fields->_ui;
+    ui = std::make_unique<LinkUIImpl>();
+    
+    if(!ui->Initialize(this, level)) return true;
 
-    /* Ugly positioning to get it next to the difficulty face */
-    CCNode* difficulty_sprite = this->m_difficultySprite;
-    ui.buttons_menu->setPosition(CCPoint {
-        difficulty_sprite->getPositionX() - 
-        difficulty_sprite->getScaledContentSize().width - 
-        (ui.buttons_menu->getScaledContentSize().width / 2) - 
-        10.f,
-        visible_size.height / 2
-    });
+    // TODO: Bind to the attempts/death tracker menu
+    // CCNode* difficulty_sprite = this->m_difficultySprite;
 
-    /* Because ll::init doesn't set selector funcs, we do it ourselves */
-    ui.create_link_btn->setTarget(this, menu_selector(level_info_layer_hook::on_modal_btn_pressed));
-    ui.open_link_btn->setTarget(this, menu_selector(level_info_layer_hook::on_open_btn_pressed));
-    ui.break_link_btn->setTarget(this, menu_selector(level_info_layer_hook::on_unlink_btn_pressed));
+    // ui->Menu->setPosition(CCPoint {
+    //     difficulty_sprite->getPositionX() - 
+    //     difficulty_sprite->getScaledContentSize().width - 
+    //     (ui->Menu->getScaledContentSize().width / 2) - 
+    //     10.f,
+    //     visible_size.height / 2
+    // });
 
-    return ret;
+    // Quirk of the ui system I implemented
+    ui->CreateLinkBtn->setTarget(this, menu_selector(LevelInfoLayerHook::OnModalBtnPressed));
+    ui->OpenLinkBtn->setTarget(this, menu_selector(LevelInfoLayerHook::OnOpenBtnPressed));
+    ui->BreakLinkBtn->setTarget(this, menu_selector(LevelInfoLayerHook::OnUnlinkBtnPressed));
+
+    return true;
 }
 
-void level_info_layer_hook::on_modal_btn_pressed(CCObject* obj) {
-    level_link_modal::create(this->m_level, &this->m_fields->m_ui)->show();
+void LevelInfoLayerHook::OnModalBtnPressed(CCObject* obj) {
+    LevelLinkModal::create(this->m_level, this->m_fields->_ui.get())->show();
 }
 
-void level_info_layer_hook::on_open_btn_pressed(CCObject* obj) {
-    ll::on_open_btn_pressed(this->m_level);
+void LevelInfoLayerHook::OnOpenBtnPressed(CCObject* obj) {
+    LevelLinkData curr = LinkingManager::Get().GetCurrentData();
+    MultiLinkModal::create(this->m_level, curr)->show();
+    // if(curr.links.size() <= 2) {
+    //     ll::on_open_btn_pressed(this->m_level);
+    // } else {
+    //     MultiLinkModal::create(this->m_level, curr)->show();
+    // }
 }
 
-void level_info_layer_hook::on_unlink_btn_pressed(CCObject* obj) {
-    ll::on_break_btn_pressed(this->m_fields->m_ui);
+void LevelInfoLayerHook::OnUnlinkBtnPressed(CCObject* obj) {
+    this->m_fields->_ui->BreakBtnCallback();
 }
 
 }

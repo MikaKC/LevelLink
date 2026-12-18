@@ -1,27 +1,41 @@
 #ifndef NODE_IDS_H
 #define NODE_IDS_H
 
-#define LL_ID_LINK_BTN "ll-create-link-btn"
-#define LL_ID_OPEN_BTN "ll-open-link-btn"
-#define LL_ID_BREAK_BTN "ll-break-link-btn"
-#define LL_ID_BTN_MENU "ll-content-menu"
+#include <string_view>
 
-#define LL_ID_CELL_DIFFICULTY "ll-cell-difficulty-face"
-#define LL_ID_CELL_NAME_LABEL "ll-cell-name-label"
-#define LL_ID_CELL_ID_LABEL "ll-cell-id-label"
-#define LL_ID_CELL_SELECT_BTN "ll-cell-select-btn"
-#define LL_ID_CELL_BUTTON_MENU "ll-cell-menu"
+// Organized node id list
+namespace ll::NodeIDS {
 
-#define LL_ID_MODAL "ll-link-modal"
-#define LL_ID_MODAL_TITLE_LABEL "ll-link-modal-title-label"
-#define LL_ID_MODAL_CLOSE_BTN "ll-link-modal-close-btn"
-#define LL_ID_MODAL_LINK_BTN "ll-link-modal-link-btn"
-#define LL_ID_MODAL_TYPE_LABEL "ll-link-modal-type-label"
-#define LL_ID_MODAL_TYPE_COMBO "ll-link-modal-type-combo"
-#define LL_ID_MODAL_BUFFER_CIRCLE "ll-link-modal-buffer-circle"
-#define LL_ID_MODAL_SEARCH "ll-link-modal-search"
-#define LL_ID_MODAL_SELECTED_CELL "ll-link-modal-selected-cell"
-#define LL_ID_MODAL_SCROLL "ll-link-modal-level-list"
-#define LL_ID_MODAL_SELECTED_LABEL "ll-link-modal-selected-label"
+namespace Navigation {
+    static constexpr const char* Link{ "ll-create-link-btn" };
+    static constexpr const char* Open{ "ll-open-link-btn" };
+    static constexpr const char* Break{ "ll-break-link-btn"};
+    static constexpr const char* Menu{ "ll-content-menu" };
+};
+
+namespace LevelCell {
+    static constexpr const char* DifficultyFace{ "ll-cell-difficulty-face" };
+    static constexpr const char* Name{ "ll-cell-name-label" };
+    static constexpr const char* ID{ "ll-cell-id-label" };
+    static constexpr const char* Select{ "ll-cell-select-btn" };
+    static constexpr const char* Menu{ "ll-cell-menu" };
+}
+
+namespace Modal {
+    static constexpr const char* Menu{ "ll-link-modal" };
+    static constexpr const char* Title{ "ll-link-modal-title-label" };
+    static constexpr const char* Close{ "ll-link-modal-close-btn" };
+    static constexpr const char* Link{ "ll-link-modal-link-btn" };
+    static constexpr const char* TypeLabel{ "ll-link-modal-type-label" };
+    static constexpr const char* Combo{ "ll-link-modal-type-combo" };
+    static constexpr const char* LoadingCircle{ "ll-link-modal-buffer-circle" };
+    static constexpr const char* Search{ "ll-link-modal-search" };
+    static constexpr const char* SelectedCell{ "ll-link-modal-selected-cell" };
+    static constexpr const char* List{ "ll-link-modal-level-list" };
+    static constexpr const char* SelectedLabel{ "ll-link-modal-selected-label"};
+}
+
+}
+
 
 #endif
