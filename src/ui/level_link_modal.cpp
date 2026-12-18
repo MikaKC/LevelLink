@@ -1,6 +1,7 @@
 #include "level_link_modal.h"
 
 #include "custom_level_cell.h"
+#include "content_size_action.h"
 
 #include "../core/node_ids.h"
 #include "../core/linking_manager.h"
@@ -9,9 +10,11 @@
 
 namespace ll {
 
-LevelLinkModal::LevelLinkModal(GJGameLevel* current_level, LinkUIImpl* layer_ui) : _parentUI(layer_ui), _currentLevel(current_level) { }
+LevelLinkModal::LevelLinkModal(GJGameLevel* current_level, LinkUIImpl* layer_ui, Page landing) 
+    : _parentUI(layer_ui), _currentLevel(current_level), _page(landing) { }
+
 LevelLinkModal::~LevelLinkModal() {
-    auto* glm = GameLevelManager::sharedState();
+    GameLevelManager* glm = GameLevelManager::sharedState();
     if(glm->m_levelManagerDelegate == this) glm->m_levelManagerDelegate = nullptr;
 }
 
@@ -55,37 +58,39 @@ void LevelLinkModal::SetupModalUI() {
         (3.f * (this->m_mainLayer->getScaledContentSize().height / 4.f))
     });
     
-    ComboBox* type_combo = ComboBox::create();
+    this->_combo = ComboBox::create();
 
-    type_combo->AddOption("Editor", (uint8_t)LevelType::Editor);
-    type_combo->AddOption("Online", (uint8_t)LevelType::Online);
+    this->_combo->AddOption("Editor", (uint8_t)LevelType::Editor);
+    this->_combo->AddOption("Online", (uint8_t)LevelType::Online);
     
-    type_combo->SetComboCallback([this](uint8_t selected_id) {
-        LevelType selected_type = (LevelType)selected_id;
-        if(selected_type == this->_type) return;
+    this->_combo->SetComboCallback(
+        [this](uint8_t selected_id) -> void {
+            LevelType selected_type = (LevelType)selected_id;
+            if(selected_type == this->_type) return;
 
-        switch(selected_type) {
-            case LevelType::Editor:
-                this->OnEditorSelect();
-                break;
-            case LevelType::Online:
-                this->OnOnlineSelect();
-                break;
-            default:
-                break;
+            switch(selected_type) {
+                case LevelType::Editor:
+                    this->OnEditorSelect();
+                    break;
+                case LevelType::Online:
+                    this->OnOnlineSelect();
+                    break;
+                default:
+                    break;
+            }
         }
-    });
+    );
     
-    type_combo->setID(NodeIDS::Modal::Combo);
+    this->_combo->setID(NodeIDS::Modal::Combo);
 
-    type_combo->setPosition(CCPoint {
-        (this->m_mainLayer->getScaledContentSize().width / 4) - (type_combo->getScaledContentWidth() / 2) - 10.f,
-        (3.f * (this->m_mainLayer->getScaledContentSize().height / 4.f)) - (type_combo->getScaledContentHeight()) - 10.f
+    this->_combo->setPosition(CCPoint {
+        (this->m_mainLayer->getScaledContentSize().width / 4) - (this->_combo->getScaledContentWidth() / 2) - 10.f,
+        (3.f * (this->m_mainLayer->getScaledContentSize().height / 4.f)) - (this->_combo->getScaledContentHeight()) - 10.f
     });
 
-    this->m_mainLayer->addChild(type_combo, 5);
+    this->m_mainLayer->addChild(this->_combo, 5);
 
-    /* Loading Circle */
+    // LoadingCircle
     this->_loadingCircle = LoadingCircleSprite::create(1.f);
     this->m_mainLayer->addChild(this->_loadingCircle, 10);
     this->_loadingCircle->setPosition(CCPoint{
@@ -100,33 +105,35 @@ void LevelLinkModal::SetupModalUI() {
 
     this->_loadingCircle->setVisible(false);
 
-    /* Id & Search input */
+    // ID & Search
     this->_searchInput = TextInput::create(200, "Search...");
     this->_searchInput->setID(NodeIDS::Modal::Search);
 
-    this->_searchInput->setCallback([&](const std::string& ret) {
-        static auto last_search_time = std::chrono::steady_clock::now();
-        auto now = std::chrono::steady_clock::now();
-        
-        this->_loadingCircle->setVisible(true);
-        if(std::chrono::duration_cast<std::chrono::milliseconds>(now - last_search_time).count() < 500) {
-            if(this->_scheduledUpdateDisplay) return;
+    this->_searchInput->setCallback(
+        [this](const std::string& ret) -> void {
+            static auto last_search_time = std::chrono::steady_clock::now();
+            auto now = std::chrono::steady_clock::now();
             
-            this->scheduleOnce(schedule_selector(LevelLinkModal::UpdateSearch), 0.5f);
-            this->_scheduledUpdateDisplay = true;
-            
-            return;
-        }
+            this->_loadingCircle->setVisible(true);
+            if(std::chrono::duration_cast<std::chrono::milliseconds>(now - last_search_time).count() < 500) {
+                if(this->_scheduledUpdateDisplay) return;
+                
+                this->scheduleOnce(schedule_selector(LevelLinkModal::UpdateSearch), 0.5f);
+                this->_scheduledUpdateDisplay = true;
+                
+                return;
+            }
 
-        last_search_time = now;
-        
-        this->UpdateDisplay();
-    });
+            last_search_time = now;
+            
+            this->UpdateDisplay();
+        }
+    );
 
     this->_searchInput->setMaxCharCount(20);
 
     this->m_mainLayer->addChild(this->_searchInput);
-    this->_searchInput->setPosition({
+    this->_searchInput->setPosition(CCPoint{
         2.8f * (this->m_mainLayer->getScaledContentSize().width / 4),
         3.f*(this->m_mainLayer->getScaledContentSize().height / 4) - 10.f
     });
@@ -140,7 +147,7 @@ void LevelLinkModal::SetupModalUI() {
     this->_selectedCellLabel->setScale(0.5f);
     this->_selectedCellLabel->setID(NodeIDS::Modal::SelectedLabel);
     
-    this->_selectedCellLabel->setPosition(CCPoint {
+    this->_selectedCellLabel->setPosition(CCPoint{
         this->m_mainLayer->getScaledContentSize().width / 4 - 10.f,
         (this->m_mainLayer->getScaledContentSize().height / 2) - 20.f
     });
@@ -149,9 +156,9 @@ void LevelLinkModal::SetupModalUI() {
     
     this->SetupLevelScroll();
     
-    this->_selectedCell->setPosition({
+    this->_selectedCell->setPosition(CCPoint{
         (this->m_mainLayer->getScaledContentSize().width / 4) - (this->_selectedCell->getScaledContentSize().width / 2) - 10.f,
-        this->_scrollLayer->getPositionY()
+        this->_scrollLayer->getPositionY() - (this->_scrollLayer->getScaledContentSize().height / 2)
     });
 }
 
@@ -163,11 +170,11 @@ void LevelLinkModal::SetupLevelScroll() {
     this->_scrollLayer->setID(NodeIDS::Modal::List);
 
     this->_scrollLayer->setPosition(CCPoint {
-        2.8f*(this->m_mainLayer->getScaledContentSize().width / 4) - (this->_scrollLayer->getScaledContentSize().width / 2),
-        (this->m_mainLayer->getScaledContentSize().height / 2) - (this->_scrollLayer->getScaledContentSize().height / 2) - 20
+        2.8f*(this->m_mainLayer->getScaledContentSize().width / 4),
+        (this->m_mainLayer->getScaledContentSize().height / 2) - 20
     });
 
-    /* Credit: https://github.com/Fleeym/jukebox/blob/main/jukebox/jukebox/ui/list/nong_list.cpp */
+    // Credit: https://github.com/Fleeym/jukebox/blob/main/jukebox/jukebox/ui/list/nong_list.cpp
     this->_scrollLayer->m_contentLayer->setLayout(geode::SimpleColumnLayout::create()
                                         ->setMainAxisDirection(AxisDirection::TopToBottom)
                                         ->setMainAxisAlignment(MainAxisAlignment::Start)
@@ -176,14 +183,14 @@ void LevelLinkModal::SetupLevelScroll() {
 
     this->m_mainLayer->addChild(_scrollLayer, 5);
 
-    this->OnEditorSelect(); /* Default to editor */
+    this->OnEditorSelect(); // Default to editor
 }
 
 void LevelLinkModal::OnSelectPressed(GJGameLevel* level) {
     this->SetSelectedLevel(level);
 }
 
-/* Button callbacks */
+// Button callbacks
 void LevelLinkModal::OnLinkBtnPressed(CCObject* obj) {
     if(!this->_selectedLevel) {
         FLAlertLayer::create(
@@ -305,21 +312,44 @@ void LevelLinkModal::UpdateSearch(float dt) {
     }
 }
 
+void LevelLinkModal::UpdatePage(Page page) {
+    if(page == this->_page) return;
+
+    this->_page = page;
+
+    this->_layerSize = this->GetSizeForPage(page);
+
+    ContentSizeAction* action = ContentSizeAction::create(1.f, this->_layerSize);
+    // 0.6f period to match FLAlert easing
+    CCEaseElasticOut* elasticatedAct = CCEaseElasticOut::create(action, 0.6f);
+
+    this->m_mainLayer->runAction(elasticatedAct);
+    this->_background->runAction(elasticatedAct);
+}
+
+void LevelLinkModal::SwapPage() {
+    
+}
 
 void LevelLinkModal::UpdateDisplay() {
-    this->_scheduledUpdateDisplay = false;
-    if(this->_type == LevelType::Editor) this->UpdateEditorScroll();
-    else if(this->_type == LevelType::Online) this->UpdateOnlineScroll();
+    if(this->_page == Page::Link) {
+        this->_scheduledUpdateDisplay = false;
+
+        if(this->_type == LevelType::Editor) this->UpdateEditorScroll();
+        else if(this->_type == LevelType::Online) this->UpdateOnlineScroll();
+    }
 }
 
 void LevelLinkModal::UpdateOnlineScroll() {
     this->ClearScrollLayer();
     
-    std::string text = this->_searchInput->getString();
-    GJSearchObject* search_obj = GJSearchObject::create(SearchType::Search, text.c_str());
+    const std::string& text = this->_searchInput->getString();
+
+    GJSearchObject* searchObj = GJSearchObject::create(SearchType::Search, text.c_str());
     GameLevelManager* glm = GameLevelManager::sharedState();
+
     glm->m_levelManagerDelegate = this;
-    glm->getOnlineLevels(search_obj);
+    glm->getOnlineLevels(searchObj);
 }
 
 void LevelLinkModal::UpdateEditorScroll() {
@@ -350,7 +380,7 @@ void LevelLinkModal::UpdateSelectedLevel() {
     this->_selectedCell->UpdateDisplay(this->_selectedLevel);
 }
 
-/* Scroll modifications */
+// Scroll modifications
 void LevelLinkModal::PopulateScroll(const std::vector<GJGameLevel*>& levels) {
     if(levels.empty()) return;
 
@@ -390,9 +420,28 @@ void LevelLinkModal::SetSelectedLevel(GJGameLevel *level) {
     this->UpdateSelectedLevel();
 }
 
-LevelLinkModal* LevelLinkModal::create(GJGameLevel* current_level, LinkUIImpl* ui) {
+void LevelLinkModal::keyDown(enumKeyCodes code, double p1) {
+    // If we are typing, don't allow switching.
+    if(this->_page == Page::Undefined || this->_searchInput->isFocused()) {
+        return BrownModalBase::keyDown(code, p1);
+    }
+
+    if(code == enumKeyCodes::KEY_Left && this->_page != Page::Open) {
+        this->UpdatePage(Page::Open);
+    } else if(code == enumKeyCodes::KEY_Right && this->_page != Page::Link) {
+        this->UpdatePage(Page::Link);
+    }
+
+    return BrownModalBase::keyDown(code, p1);
+}
+
+void LevelLinkModal::keyUp(enumKeyCodes code, double p1) {
+    return BrownModalBase::keyUp(code, p1);
+}
+
+LevelLinkModal* LevelLinkModal::create(GJGameLevel* current_level, LinkUIImpl* ui, Page landing) {
     auto* modal = new LevelLinkModal(current_level, ui);
-    if(modal && modal->init("Add Link", { 400, 250 })) {
+    if(modal && modal->init("Add Link", modal->GetSizeForPage(landing))) {
         modal->autorelease();
         return modal;
     }

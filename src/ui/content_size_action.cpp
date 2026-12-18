@@ -25,6 +25,7 @@ void ContentSizeAction::update(float time) {
     if(!m_pTarget) return;
 
     m_pTarget->setContentSize({ this->_startContentWidth + (this->_deltaContentWidth * time), this->_startContentHeight + (this->_deltaContentHeight * time) });
+    m_pTarget->m_bTransformDirty = true;
 }
 
 ContentSizeAction* ContentSizeAction::create(float duration, const cocos2d::CCSize& s) {

@@ -15,10 +15,10 @@ bool BrownModalBase::init(const std::string& title, CCSize layer_size) {
     this->m_mainLayer = CCLayer::create();
     this->addChild(this->m_mainLayer);
 
-    this->m_background = NineSlice::create("GJ_square01.png", { 0, 0, 80, 80 });
-    this->m_background->setContentSize(layer_size);
-    this->m_background->setPosition(winSize.width / 2, winSize.height / 2);
-    this->m_mainLayer->addChild(m_background);
+    this->_background = NineSlice::create("GJ_square01.png", { 0, 0, 80, 80 });
+    this->_background->setContentSize(layer_size);
+    this->_background->setPosition(winSize.width / 2, winSize.height / 2);
+    this->m_mainLayer->addChild(_background);
 
     this->m_buttonMenu = CCMenu::create();
     this->m_buttonMenu->setZOrder(100);
@@ -30,20 +30,20 @@ bool BrownModalBase::init(const std::string& title, CCSize layer_size) {
     this->m_mainLayer->setLayout(
         CopySizeLayout::create()
             ->add(this->m_buttonMenu)
-            ->add(m_background)
+            ->add(_background)
     );
 
-    this->m_title = CCLabelBMFont::create("", "bigFont.fnt");
-    this->m_title->setZOrder(2);
+    this->_title = CCLabelBMFont::create("", "bigFont.fnt");
+    this->_title->setZOrder(2);
     this->m_mainLayer->addChildAtPosition(
-        this->m_title, 
+        this->_title, 
         Anchor::Top, 
         CCPoint { 0, -20.f }
     );
 
     if(title.length() > 0) {
-        this->m_title->setString(title.c_str());
-        this->m_title->limitLabelWidth(
+        this->_title->setString(title.c_str());
+        this->_title->limitLabelWidth(
             this->_layerSize.width - 50.f, 
             0.7f, 
             .1f
@@ -55,7 +55,7 @@ bool BrownModalBase::init(const std::string& title, CCSize layer_size) {
             Anchor::Top, 
             CCPoint { 
                 0,
-                -20.f - (this->m_title->getScaledContentHeight() / 2) - 5.f
+                -20.f - (this->_title->getScaledContentHeight() / 2) - 5.f
             }
         );
 
@@ -73,7 +73,7 @@ bool BrownModalBase::init(const std::string& title, CCSize layer_size) {
 
     this->SetupModal();
     
-    this->m_close_btn = CCMenuItemExt::createSpriteExtraWithFrameName(
+    this->_closeBtn = CCMenuItemExt::createSpriteExtraWithFrameName(
         "GJ_closeBtn_001.png", 
         1.0f, 
         [this](auto btn) {
@@ -82,7 +82,7 @@ bool BrownModalBase::init(const std::string& title, CCSize layer_size) {
     );
 
     this->m_buttonMenu->addChildAtPosition(
-        this->m_close_btn, 
+        this->_closeBtn, 
         geode::Anchor::TopLeft, 
         CCPoint { 
             10.f, 

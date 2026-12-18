@@ -12,6 +12,10 @@ endif()
 
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
+if(APPLE)
+  set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+endif()
+
 project(LevelLink VERSION 2.0.0)
 
 file(GLOB SOURCES

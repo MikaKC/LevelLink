@@ -17,6 +17,7 @@ bool LinkUIImpl::Initialize(CCLayer* self, GJGameLevel* level) {
     if(levelID == -1) return false;
     
     LevelLinkData linkData = this->LoadData(levelID);
+    
     LinkingManager::Get().SetCurrentData(linkData);
     
     this->_parent = self;
@@ -27,8 +28,6 @@ bool LinkUIImpl::Initialize(CCLayer* self, GJGameLevel* level) {
     this->CreateUI();
     this->UpdateLayout();
     
-    self->addChild(this->Menu, 10);
-        
     this->UpdateVisibility(this->_dataExists);
 
     return true;
